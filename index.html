@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ساحة الحرب</title>
-<meta name="claude:search" content="لعبة حرب أركيد من منظور علوي بالعربي. اللاعب يتحرك بالسحب ويضرب تلقائياً موجات أعداء وزعماء، ويكسب كوينات يصرفها في متجر أسلحة ومتفجرات وشخصيات وخرائط وتطويرات. فيها شحن كوينات. شكلها داكن بألوان عسكرية. تشبه ألعاب الشوتر وتاور ديفنس العلوية.">
+<title>ميدان الزعماء — BossRush</title>
+<meta name="claude:search" content="لعبة ميدان الزعماء BossRush حرب أركيد من منظور علوي بالعربي والإنجليزي. اللاعب يتحرك بالسحب ويضرب تلقائياً موجات أعداء وزعماء، ويكسب كوينات يصرفها في متجر أسلحة ومتفجرات وشخصيات وخرائط وتطويرات. فيها شحن كوينات. شكلها داكن بألوان عسكرية. تشبه ألعاب الشوتر وتاور ديفنس العلوية.">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#10140f;--panel:#1b2218;--panel2:#252e20;--ink:#e9efe2;--mut:#98a58c;--acc:#e8b13a;--red:#d9443a;--grn:#6fbf5a;color-scheme:dark}
@@ -47,7 +47,7 @@ button{font:inherit;color:inherit}
 <section class="screen on" id="menu">
 <style>
 #menu{align-items:center;justify-content:center;text-align:center;gap:10px}
-#menu h1{margin:0;font-size:46px;font-weight:900;letter-spacing:0;color:var(--acc);text-shadow:0 3px 0 #5a3d00,0 0 24px rgba(232,177,58,.35)}
+#menu h1{margin:0;font-size:44px;font-weight:900;letter-spacing:0;color:var(--acc);text-shadow:0 3px 0 #5a3d00,0 0 24px rgba(232,177,58,.35)}
 #menu p{margin:0;color:var(--mut);font-size:15px}
 #menu .logo{font-size:64px;line-height:1}
 #menu .col{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px;margin-top:8px}
@@ -55,8 +55,8 @@ button{font:inherit;color:inherit}
 #menu .tip{font-size:13px;color:var(--mut);max-width:290px;line-height:1.7;margin-top:6px}
 </style>
 <div class="logo">🪖</div>
-<h1 id="menuTitle">War Arena</h1>
-<p id="menuTag">Clear waves, earn coins, and gear up</p>
+<h1 id="menuTitle">BossRush</h1>
+<p id="menuTag">Clear waves, defeat bosses, and gear up</p>
 <input id="nameIn" maxlength="14" aria-label="اسم اللاعب" placeholder="اسمك">
 <p id="menuLv"></p>
 <div class="chip" id="menuSel"></div>
@@ -143,7 +143,7 @@ button{font:inherit;color:inherit}
 <div class="redeem">
 <label id="redeemLbl" for="redeemIn">🎟️ Have a redeem code? Enter it here to claim coins:</label>
 <div class="row">
-<input id="redeemIn" maxlength="24" placeholder="e.g. WAR-500">
+<input id="redeemIn" maxlength="24" placeholder="e.g. WAR500-A7K2">
 <button class="btn gold" id="redeemBtn">Redeem</button>
 </div>
 </div>
@@ -179,7 +179,7 @@ button{font:inherit;color:inherit}
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s);
-const W=360,H=640,KEY='sahet_harb_v1';
+const W=360,H=640,KEY='bossrush_arena_v1';
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),fmt=n=>Math.floor(n).toLocaleString('en-US');
 const cv=$('#cv'),ctx=cv.getContext('2d');
 const TAU=Math.PI*2;
@@ -213,8 +213,24 @@ const PACKS=[
  {id:'pack_150',c:4000,p:150,url:''},
  {id:'pack_350',c:10000,p:350,tag:'أحسن قيمة',url:''}
 ];
-/* أكواد شحن جاهزة للاستخدام مرة واحدة لكل حساب — تقدر تعدلها أو تزود عليها براحتك */
+/* أكواد شحن مقسمة حسب الباقات مع إمكانية الإضافة والتعديل بسهولة */
 const REDEEM_CODES={
+ 'WAR500-A7K2':500,
+ 'WAR500-M9P4':500,
+ 'WAR500-X3L8':500,
+ 'WAR500-R6T1':500,
+ 'WAR1500-B5R9':1500,
+ 'WAR1500-T2V6':1500,
+ 'WAR1500-Q8N1':1500,
+ 'WAR1500-K4Y7':1500,
+ 'WAR4000-D6W3':4000,
+ 'WAR4000-H9J5':4000,
+ 'WAR4000-P2Z8':4000,
+ 'WAR4000-L7C4':4000,
+ 'WAR10000-88M2':10000,
+ 'WAR10000-44X9':10000,
+ 'WAR10000-21P7':10000,
+ 'WAR10000-95V3':10000,
  'ARENA250':250,
  'WAR500':500,
  'WAR750':750,
@@ -250,7 +266,17 @@ const EXKEYS=['grenade','mine','freeze','rocket','air','nuke'];
 
 /* ---------- save ---------- */
 let S={coins:300,own:{pistol:1},eq:'pistol',ex:{grenade:3,rocket:0,air:0,nuke:0,mine:0,freeze:0},armor:0,dmgLv:0,best:0,mute:false,lang:'en',name:'',pid:'',kills:0,char:'omar',map:'jungle',ownC:{omar:1},ownM:{jungle:1},usedCodes:{}};
-try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&typeof r==='object'){S=Object.assign(S,r);S.own=Object.assign({pistol:1},S.own);S.ex=Object.assign({grenade:0,rocket:0,air:0,nuke:0,mine:0,freeze:0},S.ex);S.ownC=Object.assign({omar:1},S.ownC);S.ownM=Object.assign({jungle:1},S.ownM);S.usedCodes=Object.assign({},S.usedCodes)}}catch(e){}
+try{
+ const r=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('sahet_harb_v1')||'null');
+ if(r&&typeof r==='object'){
+  S=Object.assign(S,r);
+  S.own=Object.assign({pistol:1},S.own);
+  S.ex=Object.assign({grenade:0,rocket:0,air:0,nuke:0,mine:0,freeze:0},S.ex);
+  S.ownC=Object.assign({omar:1},S.ownC);
+  S.ownM=Object.assign({jungle:1},S.ownM);
+  S.usedCodes=Object.assign({},S.usedCodes);
+ }
+}catch(e){}
 if(!S.pid)S.pid=Math.random().toString(36).slice(2,6).toUpperCase();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.__onSave)window.__onSave(S)};
 setInterval(save,3000);
@@ -258,8 +284,8 @@ setInterval(save,3000);
 /* ---------- i18n (EN default + AR switch) ---------- */
 const I18N={
  en:{
-  title:'War Arena',
-  tagline:'Clear waves, earn coins, and gear up',
+  title:'BossRush',
+  tagline:'Clear waves, defeat bosses, and gear up',
   namePh:'Your name',
   bestWave:'Best wave',
   play:'Start Battle ⚔️',
@@ -280,7 +306,7 @@ const I18N={
   contactLbl:'WhatsApp & Wallet:',copyPhone:'Copy',copiedPhone:'Copied ',waBtn:'WhatsApp',
   yourId:'Your ID: ',copyId:'Copy ID',copiedId:'Copied ID ',
   redeemLbl:'🎟️ Have a redeem code? Enter it here to claim coins:',
-  redeemPh:'e.g. WAR-500',redeemBtn:'Redeem',
+  redeemPh:'e.g. WAR500-A7K2',redeemBtn:'Redeem',
   openingPay:'Opening checkout for ',
   addLinkToast:'Manual top-up active — send your ID to 201130810824',
   manualPackToast:'Manual top-up: send ID #',
@@ -338,8 +364,8 @@ const I18N={
   tags:{mostPop:'Most Popular',bestVal:'Best Value'}
  },
  ar:{
-  title:'ساحة الحرب',
-  tagline:'خلّص الموجات، اكسب كوينات، وسلّح نفسك',
+  title:'ميدان الزعماء',
+  tagline:'خلّص الموجات، اهزم الزعماء، وسلّح نفسك',
   namePh:'اسمك',
   bestWave:'أفضل موجة',
   play:'ابدأ المعركة ⚔️',
@@ -360,7 +386,7 @@ const I18N={
   contactLbl:'واتساب ومحفظة:',copyPhone:'نسخ الرقم',copiedPhone:'تم نسخ الرقم ',waBtn:'واتساب',
   yourId:'معرّف حسابك: ',copyId:'نسخ ID',copiedId:'تم نسخ المعرّف ',
   redeemLbl:'🎟️ معاك كود شحن؟ اكتبه هنا لاستلام الكوينات:',
-  redeemPh:'مثال: WAR-500',redeemBtn:'تفعيل',
+  redeemPh:'مثال: WAR500-A7K2',redeemBtn:'تفعيل',
   openingPay:'جاري فتح صفحة الدفع لـ ',
   addLinkToast:'الشحن اليدوي مفعّل — ابعت معرّف حسابك على 201130810824',
   manualPackToast:'شحن يدوي: أرسل ID #',
@@ -425,8 +451,8 @@ const cInfo=id=>L().c[id]||CHARS[id];
 const mInfo=id=>L().m[id]||MAPS[id];
 function buildWaLink(pack){
  const baseMsg=S.lang==='ar'
-  ?`مرحباً، أريد شحن كوينات في لعبة ساحة الحرب — معرّف حسابي: #${S.pid}`
-  :`Hello, I want to top up coins in War Arena — Player ID: #${S.pid}`;
+  ?`مرحباً، أريد شحن كوينات في لعبة ميدان الزعماء (BossRush) — معرّف حسابي: #${S.pid}`
+  :`Hello, I want to top up coins in BossRush — Player ID: #${S.pid}`;
  const msg=pack
   ?(S.lang==='ar'
    ?`${baseMsg} — الباقة: ${fmt(pack.c)} كوين (${pack.p} ج.م)`
@@ -442,7 +468,7 @@ function applyLang(){
  const isAr=S.lang==='ar';
  document.documentElement.lang=isAr?'ar':'en';
  document.documentElement.dir=isAr?'rtl':'ltr';
- document.title=L().title;
+ document.title=L().title+' — BossRush';
  $('#menuTitle').textContent=L().title;
  $('#menuTag').textContent=L().tagline;
  $('#nameIn').placeholder=L().namePh;
@@ -481,14 +507,19 @@ function applyLang(){
  setMuteLabels();refreshCoins();renderShop();renderExBar();renderPacks();syncWaLink();
 }
 
-
 /* ---------- audio ---------- */
 let ac=null,nb=null,lastS=0;
 function initAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();const l=ac.sampleRate*.5;nb=ac.createBuffer(1,l,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<l;i++)d[i]=Math.random()*2-1}catch(e){ac=null}}
 function tone(f,d,type,v,slide){if(!ac||S.mute)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v||.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);o.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 function noise(d,v,fr){if(!ac||S.mute||!nb)return;try{const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type='lowpass';f.frequency.setValueAtTime(fr||900,t);f.frequency.exponentialRampToValueAtTime(120,t+d);g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);f.connect(ac.destination);s.start(t);s.stop(t+d)}catch(e){}}
 function sfx(k){const n=performance.now();
- if(k==='shot'){if(n-lastS<65)return;lastS=n;tone(260,.06,'square',.025,-140)}
+ if(k==='shot'){const w=WEAPONS[S.eq]||WEAPONS.pistol;const minGap=w.rate<=60?95:(w.rate<=130?85:110);if(n-lastS<minGap)return;lastS=n;
+  if(S.eq==='flame'){noise(.08,.014,680);tone(110,.07,'sine',.015,-35)}
+  else if(S.eq==='laser'){tone(520,.055,'sine',.018,-260)}
+  else if(S.eq==='sniper'){tone(185,.11,'triangle',.03,-110);noise(.055,.014,1100)}
+  else if(S.eq==='shotgun'){tone(145,.09,'triangle',.034,-75);noise(.065,.018,950)}
+  else{const f=rnd(165,195);tone(f,.065,'triangle',.022,-75);noise(.028,.008,1050)}
+ }
  else if(k==='boom'){noise(.45,.22,1100)}
  else if(k==='big'){noise(1.1,.35,1600);tone(70,.8,'sawtooth',.08,-40)}
  else if(k==='hurt'){tone(140,.15,'sawtooth',.06,-60)}
@@ -508,7 +539,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function refreshCoins(){const c=fmt(S.coins);$('#menuCoins').textContent=c;$('#shopCoins').textContent=c;$('#topCoins').textContent=c;$('#menuBest').textContent=S.best;const ni=$('#nameIn');if(document.activeElement!==ni)ni.value=S.name||'';$('#menuLv').textContent=L().level+(Math.floor(Math.sqrt(S.kills/8))+1)+' · ID #'+S.pid;if($('#idPrefix'))$('#idPrefix').textContent=L().yourId;if($('#topPid'))$('#topPid').textContent='ID #'+S.pid;$('#menuSel').textContent=MAPS[S.map].ic+' '+mInfo(S.map).n+' · '+cs().ic+' '+cInfo(S.char).n}
 function hud(on){$('#pauseBtn').style.display=on?'block':'none';$('#exbar').style.display=on?'flex':'none'}
 function renderExBar(){
- $('#exbar').innerHTML=EXKEYS.map((k,i)=>`<button class="exb ${S.ex[k]?'':'zero'}" data-k="${k}"><span class="i">${EXPL[k].ic}</span><small>${eInfo(k).s}</small><i class="n">${S.ex[k]}</i></button>`).join('');
+ $('#exbar').innerHTML=EXKEYS.map(k=>`<button class="exb ${S.ex[k]?'':'zero'}" data-k="${k}"><span class="i">${EXPL[k].ic}</span><small>${eInfo(k).s}</small><i class="n">${S.ex[k]}</i></button>`).join('');
 }
 $('#exbar').addEventListener('pointerdown',e=>{const b=e.target.closest('.exb');if(!b)return;e.stopPropagation();useEx(b.dataset.k)});
 
@@ -610,7 +641,7 @@ $('#copyPid').onclick=async()=>{
 };
 function redeemCode(){
  const inp=$('#redeemIn');
- const code=(inp.value||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
+ const code=(inp.value||'').trim().toUpperCase();
  if(!code){toast(L().redeemEmpty);sfx('bad');return}
  if(S.usedCodes[code]){toast(L().redeemUsed);sfx('bad');return}
  const reward=REDEEM_CODES[code];
@@ -890,7 +921,7 @@ function drawHud(){
  ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,0,W,52);
  ctx.fillStyle='#3a1111';rr(54,10,150,14,7);ctx.fill();
  const r=Math.max(0,p.hp/p.max);ctx.fillStyle=r>.5?'#6fbf5a':r>.25?'#e8b13a':'#d9443a';rr(54,10,150*r,14,7);ctx.fill();
- ctx.font='700 11px Cairo,Tahoma,sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('\u202A'+Math.ceil(Math.max(0,p.hp))+' / '+p.max+'\u202C',129,21);
+ ctx.font='700 11px Cairo,Tahoma,sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('‪'+Math.ceil(Math.max(0,p.hp))+' / '+p.max+'‬',129,21);
  ctx.textAlign='right';ctx.font='900 17px Cairo,Tahoma,sans-serif';ctx.fillStyle='#e8b13a';ctx.fillText(L().wave+G.wave,W-12,24);
  ctx.font='700 13px Cairo,Tahoma,sans-serif';ctx.fillStyle='#e9efe2';ctx.fillText('🪙 '+fmt(G.earned)+'  ·  '+wInfo(S.eq).n,W-12,44);
  ctx.textAlign='left';ctx.fillStyle='#98a58c';ctx.fillText('☠ '+G.kills,54,44);

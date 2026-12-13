@@ -13,12 +13,18 @@
   "background_color": "#10140f",
   "theme_color": "#10140f",
   "description": "Top-down arcade shooter game with waves, golden boss rounds, weapons, and shop.",
-  "icons": [
+    "icons": [
     {
-      "src": "icon-512.png",
+      "src": "1797125491328.jpg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
-}
+
+    {
+      
+  
+
+
+

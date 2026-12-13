@@ -1,23 +1,20 @@
 {
   "name": "BossRush",
   "short_name": "BossRush",
-  "id": "/war-rena/",
-  "start_url": "/war-rena/",
-  "scope": "/war-rena/",
+  "description": "Top-down arcade shooter game with waves, golden boss rounds, weapons, and shop.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "window-controls-overlay",
-    "standalone"
-  ],
-  "orientation": "portrait",
   "background_color": "#10140f",
   "theme_color": "#10140f",
-  "description": "Top-down arcade shooter game with waves, golden boss rounds, weapons, and shop.",
-  {
-  "src": "icon-192.png",
-  "sizes": "192x192",
-  "type": "image/png",
-  "purpose": "any"
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
 
 

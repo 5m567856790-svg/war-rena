@@ -14,6 +14,14 @@ button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
+ <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
+
 <body>
 <style>
 #wrap{position:relative;height:100dvh;width:min(100vw,calc(100dvh*9/16));margin:0 auto;background:#2b3523;overflow:hidden}

@@ -7,21 +7,22 @@
   "display": "standalone",
   "background_color": "#10140f",
   "theme_color": "#10140f",
-"icons": [
-  {
-    "src": "IMG-20261214-WA000...",
-    "sizes": "192x192",
-    "type": "image/png",
-    "purpose": "any"
-  },
-  {
-    "src": "1797125491328.jpg",
-    "sizes": "512x512",
-    "type": "image/png",
-    "purpose": "any"
-  }
-]
+  "icons": [
+    {
+      "src": "IMG-20261214-WA0003.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "1797125491328.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
 }
+
 
 
       

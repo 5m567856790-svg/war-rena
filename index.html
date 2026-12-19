@@ -7,6 +7,20 @@
   <link rel="manifest" href="manifest.json">
 <meta name="claude:search" content="لعبة ميدان الزعماء BossRush حرب أركيد من منظور علوي بالعربي والإنجليزي. اللاعب يتحرك بالسحب ويضرب تلقائياً موجات أعداء وزعماء، ويكسب كوينات يصرفها في متجر أسلحة ومتفجرات وشخصيات وخرائط وتطويرات. فيها شحن كوينات. شكلها داكن بألوان عسكرية. تشبه ألعاب الشوتر وتاور ديفنس العلوية.">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag.js?id=G-KMR8YZQRKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-KMR8YZQRKZ');
+  function trackEvent(name, params){
+    if(typeof gtag === 'function'){
+      gtag('event', name, params || {});
+    }
+  }
+</script>
 <style>
 :root{--bg:#10140f;--panel:#1b2218;--panel2:#252e20;--ink:#e9efe2;--mut:#98a58c;--acc:#e8b13a;--red:#d9443a;--grn:#6fbf5a;color-scheme:dark}
 html,body{margin:0;height:100%;background:#070a06;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Cairo',Tahoma,sans-serif;color:var(--ink)}
@@ -83,7 +97,6 @@ button{font:inherit;color:inherit}
 <p id="menuLv"></p>
 <div class="chip" id="menuSel"></div>
 <div class="chip">🪙 <span id="menuCoins">0</span> &nbsp;·&nbsp; <span id="bestLbl">Best wave</span>: <span id="menuBest">0</span></div>
-<div class="chip" id="playersChip" style="display:none">👥 <span id="playersLbl">عدد اللاعبين</span>: <span id="playersNum">0</span></div>
 <div class="col">
 <button class="btn gold big" id="bPlay">ابدأ المعركة ⚔️</button>
 <button class="btn big" id="bShop">🛒 المتجر</button>
@@ -396,7 +409,6 @@ const I18N={
   tagline:'Clear waves, defeat bosses, and gear up',
   namePh:'Your name',
   bestWave:'Best wave',
-  players:'players',
   play:'Start Battle ⚔️',
   shop:'🛒 Shop',
   topup:'🪙 Top Up Coins',
@@ -478,7 +490,6 @@ const I18N={
   tagline:'خلّص الموجات، اهزم الزعماء، وسلّح نفسك',
   namePh:'اسمك',
   bestWave:'أفضل موجة',
-  players:'عدد اللاعبين',
   play:'ابدأ المعركة ⚔️',
   shop:'🛒 المتجر',
   topup:'🪙 شحن كوينات',
@@ -594,7 +605,6 @@ function applyLang(){
  $('#menuTag').textContent=L().tagline;
  $('#nameIn').placeholder=L().namePh;
  $('#bestLbl').textContent=L().bestWave;
- if($('#playersLbl'))$('#playersLbl').textContent=L().players;
  $('#bPlay').textContent=L().play;
  $('#bShop').textContent=L().shop;
  $('#bTop').textContent=L().topup;
@@ -781,6 +791,7 @@ function redeemCode(){
  inp.value='';
  sfx('buy');
  toast(L().redeemOk+fmt(reward)+' 🪙 ✔');
+ trackEvent('coin_redeem',{coins_claimed:reward});
 }
 $('#redeemBtn').onclick=redeemCode;
 $('#redeemIn').addEventListener('keydown',e=>{if(e.key==='Enter')redeemCode()});
@@ -806,6 +817,7 @@ $('#oRevive').onclick=()=>{
  if(!G||G.revived)return;if(!spend(200))return;
  G.revived=true;const p=G.p;p.hp=Math.round(p.max*.6);p.inv=2.5;G.eb=[];G.red=0;
  state='play';show(null);hud(true);renderExBar();toast(L().revivedToast);
+ trackEvent('player_revive',{wave:G.wave});
 };
 $('#pauseBtn').addEventListener('pointerdown',e=>{e.stopPropagation();pause()});
 function pause(){if(state!=='play')return;state='pause';save();show('pause');keys.clear()}
@@ -822,6 +834,7 @@ function startRun(){
   en:[],pb:[],eb:[],fx:[],ps:[],tx:[],pr:[],mk:[],pk:[],mn:[],
   spawnLeft:0,spawnT:0,wait:0,shake:0,flash:0,red:0,banner:'',bt:0,earned:0,kills:0,revived:false,time:0};
  state='play';show(null);hud(true);renderExBar();nextWave();
+ trackEvent('battle_start',{map:S.map,character:S.char,weapon:S.eq});
 }
 function nextWave(){
  G.wave++;const w=G.wave,boss=isBossWave(w),emp=isEmperorWave(w)?getEmperorConfig(w):null;
@@ -977,7 +990,7 @@ function update(dt){
  G.en=G.en.filter(e=>!e.dead);G.pb=G.pb.filter(b=>!b.dead);G.eb=G.eb.filter(b=>!b.dead);
  G.pr=G.pr.filter(o=>!o.dead);G.mk=G.mk.filter(m=>!m.dead);G.pk=G.pk.filter(k=>!k.dead);
  if(G.spawnLeft<=0&&G.en.length===0&&state==='play'){
-  if(G.wait<=0){G.wait=2.4;const bonus=Math.round((25+G.wave*10)*MAPS[S.map].coin*coinMul());S.coins+=bonus;G.earned+=bonus;p.hp=Math.min(p.max,p.hp+15);G.banner=L().victory+bonus+' 🪙'+(coinMul()>1?' ×2':'');G.bt=2.2;sfx('buy');S.best=Math.max(S.best,G.wave);save()}
+  if(G.wait<=0){G.wait=2.4;const bonus=Math.round((25+G.wave*10)*MAPS[S.map].coin*coinMul());S.coins+=bonus;G.earned+=bonus;p.hp=Math.min(p.max,p.hp+15);G.banner=L().victory+bonus+' 🪙'+(coinMul()>1?' ×2':'');G.bt=2.2;sfx('buy');S.best=Math.max(S.best,G.wave);save();trackEvent('wave_clear',{wave:G.wave,coins_earned:bonus})}
   else{G.wait-=dt;if(G.wait<=0)nextWave()}
  }
 }
@@ -1183,29 +1196,6 @@ window.__game={get:()=>S,apply:o=>{Object.assign(S,o);refreshCoins();renderShop(
  probe:()=>G?{wave:G.wave,state:state,spawnLeft:G.spawnLeft,hp:Math.round(G.p.hp),max:G.p.max,en:G.en.filter(e=>!e.dead).map(e=>({t:e.t,name:e.emp?(S.lang==='ar'?e.emp.nameAr:e.emp.nameEn):''})),bossShots:G.en.filter(e=>e.t==='boss').map(e=>e.bs||0)}:{state:state},
  killBoss:()=>{if(!G)return false;const b=G.en.find(e=>e.t==='boss'&&!e.dead);if(!b)return false;damageEnemy(b,1e9);return true},
  endWave:()=>{if(!G)return false;for(const e of G.en)if(!e.dead)e.dead=true;G.spawnLeft=0;return true}};
-/* ---------- players counter (optional: the game never depends on it) ---------- */
-(function(){
- try{
-  const NS='5m567856790-svg.github.io',KEY='players',BASE='https://abacus.jasoncameron.dev';
-  const chip=document.getElementById('playersChip'),num=document.getElementById('playersNum');
-  if(!chip||!num||typeof fetch!=='function')return;
-  let seen=false;
-  try{seen=localStorage.getItem('br_counted')==='1'}catch(e){}
-  const ctl=(typeof AbortController==='function')?new AbortController():null;
-  const to=setTimeout(()=>{try{if(ctl)ctl.abort()}catch(e){}},5000);
-  fetch(BASE+(seen?'/get/':'/hit/')+'/'+NS+'/'+KEY,{cache:'no-store',referrerPolicy:'no-referrer',signal:ctl?ctl.signal:undefined})
-   .then(r=>r.ok?r.json():null)
-   .then(d=>{
-     clearTimeout(to);
-     const v=d?(typeof d.value==='number'?d.value:parseInt(d.value,10)):NaN;
-     if(!isFinite(v)||v<0)return;
-     num.textContent=Number(v).toLocaleString('en-US');
-     chip.style.display='';
-     if(!seen){try{localStorage.setItem('br_counted','1')}catch(e){}}
-   })
-   .catch(()=>{clearTimeout(to)});
- }catch(e){}
-})();
 
 applyLang();
 requestAnimationFrame(loop);
@@ -1213,4 +1203,3 @@ requestAnimationFrame(loop);
 </script>
 </body>
 </html>
-

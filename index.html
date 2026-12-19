@@ -83,6 +83,7 @@ button{font:inherit;color:inherit}
 <p id="menuLv"></p>
 <div class="chip" id="menuSel"></div>
 <div class="chip">🪙 <span id="menuCoins">0</span> &nbsp;·&nbsp; <span id="bestLbl">Best wave</span>: <span id="menuBest">0</span></div>
+<div class="chip" id="playersChip" style="display:none">👥 <span id="playersLbl">عدد اللاعبين</span>: <span id="playersNum">0</span></div>
 <div class="col">
 <button class="btn gold big" id="bPlay">ابدأ المعركة ⚔️</button>
 <button class="btn big" id="bShop">🛒 المتجر</button>
@@ -395,6 +396,7 @@ const I18N={
   tagline:'Clear waves, defeat bosses, and gear up',
   namePh:'Your name',
   bestWave:'Best wave',
+  players:'players',
   play:'Start Battle ⚔️',
   shop:'🛒 Shop',
   topup:'🪙 Top Up Coins',
@@ -476,6 +478,7 @@ const I18N={
   tagline:'خلّص الموجات، اهزم الزعماء، وسلّح نفسك',
   namePh:'اسمك',
   bestWave:'أفضل موجة',
+  players:'عدد اللاعبين',
   play:'ابدأ المعركة ⚔️',
   shop:'🛒 المتجر',
   topup:'🪙 شحن كوينات',
@@ -591,6 +594,7 @@ function applyLang(){
  $('#menuTag').textContent=L().tagline;
  $('#nameIn').placeholder=L().namePh;
  $('#bestLbl').textContent=L().bestWave;
+ if($('#playersLbl'))$('#playersLbl').textContent=L().players;
  $('#bPlay').textContent=L().play;
  $('#bShop').textContent=L().shop;
  $('#bTop').textContent=L().topup;
@@ -1179,9 +1183,34 @@ window.__game={get:()=>S,apply:o=>{Object.assign(S,o);refreshCoins();renderShop(
  probe:()=>G?{wave:G.wave,state:state,spawnLeft:G.spawnLeft,hp:Math.round(G.p.hp),max:G.p.max,en:G.en.filter(e=>!e.dead).map(e=>({t:e.t,name:e.emp?(S.lang==='ar'?e.emp.nameAr:e.emp.nameEn):''})),bossShots:G.en.filter(e=>e.t==='boss').map(e=>e.bs||0)}:{state:state},
  killBoss:()=>{if(!G)return false;const b=G.en.find(e=>e.t==='boss'&&!e.dead);if(!b)return false;damageEnemy(b,1e9);return true},
  endWave:()=>{if(!G)return false;for(const e of G.en)if(!e.dead)e.dead=true;G.spawnLeft=0;return true}};
+/* ---------- players counter (optional: the game never depends on it) ---------- */
+(function(){
+ try{
+  const NS='5m567856790-svg.github.io',KEY='players',BASE='https://abacus.jasoncameron.dev';
+  const chip=document.getElementById('playersChip'),num=document.getElementById('playersNum');
+  if(!chip||!num||typeof fetch!=='function')return;
+  let seen=false;
+  try{seen=localStorage.getItem('br_counted')==='1'}catch(e){}
+  const ctl=(typeof AbortController==='function')?new AbortController():null;
+  const to=setTimeout(()=>{try{if(ctl)ctl.abort()}catch(e){}},5000);
+  fetch(BASE+(seen?'/get/':'/hit/')+'/'+NS+'/'+KEY,{cache:'no-store',referrerPolicy:'no-referrer',signal:ctl?ctl.signal:undefined})
+   .then(r=>r.ok?r.json():null)
+   .then(d=>{
+     clearTimeout(to);
+     const v=d?(typeof d.value==='number'?d.value:parseInt(d.value,10)):NaN;
+     if(!isFinite(v)||v<0)return;
+     num.textContent=Number(v).toLocaleString('en-US');
+     chip.style.display='';
+     if(!seen){try{localStorage.setItem('br_counted','1')}catch(e){}}
+   })
+   .catch(()=>{clearTimeout(to)});
+ }catch(e){}
+})();
+
 applyLang();
 requestAnimationFrame(loop);
 })();
 </script>
 </body>
 </html>
+

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+ <title>ميدان الزعماء — BossRush</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="claude:search" content="لعبة ميدان الزعماء BossRush حرب أركيد من منظور علوي بالعربي والإنجليزي. اللاعب يتحرك بالسحب ويضرب تلقائياً موجات أعداء وزعماء، ويكسب كوينات يصرفها في متجر أسلحة ومتفجرات وشخصيات وخرائط وتطويرات. فيها شحن كوينات. شكلها داكن بألوان عسكرية. تشبه ألعاب الشوتر وتاور ديفنس العلوية.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag.js?id=G-KMR8YZQRKZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-KMR8YZQRKZ');
+  function trackEvent(name, params){
+    if(typeof gtag === 'function'){
+      gtag('event', name, params || {});
+    }
+  }
+</script>
+<style>
+:root{--bg:#10140f;--panel:#1b2218;--panel2:#252e20;--ink:#e9efe2;--mut:#98a58c;--acc:#e8b13a;--red:#d9443a;--grn:#6fbf5a;color-scheme:dark}
+html,body{margin:0;height:100%;background:#070a06;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Cairo',Tahoma,sans-serif;color:var(--ink)}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+ <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
+
+<body>
+<style>
+#wrap{position:relative;height:100dvh;width:min(100vw,calc(100dvh*9/16));margin:0 auto;background:#2b3523;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.btn{border:0;border-radius:14px;padding:11px 16px;background:#3b4a30;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:var(--acc);color:#1b1500}
+.btn.red{background:var(--red)}
+.btn.big{padding:15px;font-size:20px;width:100%}
+.btn.dis,.btn:disabled{opacity:.45;cursor:default}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:linear-gradient(180deg,rgba(12,16,10,.96),rgba(16,22,13,.98));padding:14px;box-sizing:border-box;overflow:auto;touch-action:pan-y;z-index:5}
+.screen.on{display:flex;padding-top:calc(36px + env(safe-area-inset-top));box-sizing:border-box}
+.chip{background:var(--panel2);border:1px solid #3b4a30;border-radius:999px;padding:5px 12px;font-weight:700;color:var(--acc);white-space:nowrap}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(0,0,0,.85);border:1px solid #4a5a3d;padding:8px 16px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;white-space:nowrap;max-width:92%;text-overflow:ellipsis;overflow:hidden}
+#toast.on{opacity:1}
+</style>
+<div id="wrap">
+<canvas id="cv" width="360" height="640"></canvas>
+<style>
+#pauseBtn{position:absolute;left:8px;top:6px;width:38px;height:38px;border-radius:10px;border:1px solid #556646;background:rgba(0,0,0,.5);font-size:18px;display:none;z-index:4}
+#exbar{position:absolute;left:6px;right:6px;bottom:8px;display:none;gap:5px;justify-content:center;pointer-events:none;z-index:4}
+.exb{pointer-events:auto;flex:1;max-width:58px;height:58px;border-radius:14px;border:2px solid #6a7a58;background:rgba(0,0,0,.6);position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
+.exb .i{font-size:21px;line-height:1}
+.exb small{font-size:11px;color:var(--mut)}
+.exb .n{position:absolute;top:-7px;right:-4px;background:var(--acc);color:#1b1500;font-style:normal;font-weight:900;font-size:12px;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.exb.zero{opacity:.45}
+</style>
+<button id="pauseBtn" aria-label="إيقاف">⏸</button>
+<div id="exbar"></div>
+<div id="toast"></div>
+
+<section class="screen on" id="menu">
+<style>
+#menu{align-items:center;justify-content:flex-start;text-align:center;gap:10px;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain;scroll-padding-top:8px}
+#menu>:first-child{margin-top:auto}
+#menu>:last-child{margin-bottom:auto}
+#menu h1{margin:0;font-size:44px;font-weight:900;letter-spacing:0;color:var(--acc);text-shadow:0 3px 0 #5a3d00,0 0 24px rgba(232,177,58,.35)}
+#menu p{margin:0;color:var(--mut);font-size:15px}
+#menu .logo{font-size:64px;line-height:1}
+#menu .col{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px;margin-top:8px}
+#menu input{background:var(--panel2);border:1px solid #3b4a30;border-radius:12px;color:var(--ink);font:inherit;font-weight:700;padding:7px 10px;text-align:center;width:160px;-webkit-user-select:text;user-select:text}
+#menu .tip{font-size:13px;color:var(--mut);max-width:290px;line-height:1.7;margin-top:6px}
+@media (max-height:880px){
+ #menu{gap:8px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ #menu .logo{font-size:40px;line-height:1}
+ #menu h1{font-size:36px}
+ #menu p{font-size:13.5px}
+ #menu input{padding:5px 9px}
+ #menu .chip{padding:3px 10px;font-size:13.5px}
+ #menu .col{gap:8px;margin-top:4px}
+ #menu .col>.btn{padding:8px 12px;font-size:14.5px}
+ #menu .col>.btn.big{padding:10px;font-size:17px}
+ #menu .tip{font-size:11.5px;line-height:1.45;margin-top:2px}
+}
+</style>
+<div class="logo">🪖</div>
+<h1 id="menuTitle">BossRush</h1>
+<p id="menuTag">Clear waves, defeat bosses, and gear up</p>
+<input id="nameIn" maxlength="14" aria-label="اسم اللاعب" placeholder="اسمك">
+<p id="menuLv"></p>
+<div class="chip" id="menuSel"></div>
+<div class="chip">🪙 <span id="menuCoins">0</span> &nbsp;·&nbsp; <span id="bestLbl">Best wave</span>: <span id="menuBest">0</span></div>
+<div class="col">
+<button class="btn gold big" id="bPlay">ابدأ المعركة ⚔️</button>
+<button class="btn big" id="bShop">🛒 المتجر</button>
+<button class="btn big" id="bTop">🪙 شحن كوينات</button>
+<button class="btn" id="bMute">🔊 الصوت شغّال</button>
+<button class="btn" id="bLang">🌐 English / العربية</button>
+</div>
+<div class="tip"><span id="tip1">Drag on screen to move — aiming and firing are automatic.</span><br><span id="tip2">Tap explosion buttons below to throw. (Keys: Arrows/WASD, 1–6)</span></div>
+</section>
+
+<section class="screen" id="shop">
+<style>
+.hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.hdr h2{margin:0;font-size:22px;flex:1}
+.tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;flex:none}
+.tabs button{flex:none;border:1px solid #3b4a30;background:var(--panel);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--acc);color:#1b1500;border-color:var(--acc)}
+#shopBody{display:flex;flex-direction:column;gap:9px;padding-bottom:14px}
+.card{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid #2f3b27;border-radius:16px;padding:10px}
+.card.eq{border-color:var(--grn);box-shadow:0 0 0 1px var(--grn) inset}
+.card .ic{font-size:30px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:var(--panel2);border-radius:12px;flex:none}
+.card .inf{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.card .inf b{font-size:16px}
+.card .inf small{color:var(--mut);font-size:12.5px;line-height:1.5}
+.bar{height:6px;border-radius:3px;background:#10150d;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#c9742a,var(--acc))}
+.card .act{display:flex;flex-direction:column;gap:5px;flex:none}
+.card .act .btn{padding:6px 10px;font-size:13.5px}
+.pips{display:flex;gap:4px}
+.pips i{width:16px;height:6px;border-radius:3px;background:#10150d}
+.pips i.f{background:var(--grn)}
+</style>
+<div class="hdr"><button class="btn" id="shopBack">→</button><h2 id="shopTitle">Shop</h2><span class="chip">🪙 <span id="shopCoins">0</span></span><button class="btn gold" id="shopPlus">＋</button></div>
+<div class="tabs"><button data-t="w" class="on">🔫 أسلحة</button><button data-t="e">💣 متفجرات</button><button data-t="u">🛡️ تطويرات</button><button data-t="c">🧑‍✈️ شخصيات</button><button data-t="m">🗺️ خرائط</button></div>
+<div id="shopBody"></div>
+</section>
+
+<section class="screen" id="topup">
+<style>
+.note{background:#222b1b;border:1px solid #495c3a;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.7;color:var(--ink);margin-bottom:10px}
+.note b{color:var(--acc)}
+.contactBox{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid #495c3a;border-radius:14px;padding:9px 12px;margin-bottom:10px}
+.contactMeta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.contactMeta small{font-size:12px;color:var(--mut)}
+.contactMeta b{font-size:14.5px;color:var(--grn);direction:ltr;text-align:start}
+.contactActs{display:flex;gap:6px;flex:none}
+.contactActs .btn{padding:7px 11px;font-size:13px}
+.idbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid #3b4a30;border-radius:14px;padding:8px 12px;margin-bottom:12px}
+.idbar span{font-size:13.5px;font-weight:700;color:var(--mut)}
+.idbar b{color:var(--acc);font-size:15px}
+.idbar .btn{padding:6px 12px;font-size:13px}
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pack{position:relative;background:var(--panel);border:1px solid #3b4a30;border-radius:18px;padding:16px 8px 12px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center}
+.pack:active{transform:scale(.97)}
+.pack .c{font-size:24px;font-weight:900;color:var(--acc)}
+.pack .e{font-size:30px}
+.pack .p{margin-top:6px;background:var(--grn);color:#0e1a09;font-weight:900;border-radius:10px;padding:5px 14px}
+.pack .tag{position:absolute;top:-9px;background:var(--red);color:#fff;font-size:11px;font-weight:900;border-radius:8px;padding:2px 8px}
+.redeem{background:var(--panel);border:1px solid #3b4a30;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.redeem label{font-size:13.5px;font-weight:700;color:var(--ink)}
+.redeem .row{display:flex;gap:8px}
+.redeem input{flex:1;min-width:0;background:var(--panel2);border:1px solid #495c3a;border-radius:12px;color:var(--ink);font:inherit;font-weight:700;padding:8px 10px;text-align:center;text-transform:uppercase;-webkit-user-select:text;user-select:text}
+.redeem .btn{padding:8px 14px;font-size:14px;white-space:nowrap}
+#pay{position:absolute;inset:0;background:rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:17px;font-weight:700;text-align:center;padding:20px;z-index:8}
+#pay.on{display:flex}
+#pay .sp{width:46px;height:46px;border:5px solid #3b4a30;border-top-color:var(--acc);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div class="hdr"><button class="btn" id="topBack">→</button><h2 id="topTitle">Top Up Coins</h2><span class="chip">🪙 <span id="topCoins">0</span></span></div>
+<div class="note" id="topNote">Manual top-up mode is active via WhatsApp / Wallet 201130810824. Send your ID and selected pack to get a redeem code and claim coins below.</div>
+<div class="contactBox">
+<div class="contactMeta"><small id="contactLbl">WhatsApp &amp; Wallet:</small><b id="contactNum">201130810824</b></div>
+<div class="contactActs">
+<button class="btn" id="copyPhone">Copy</button>
+<a class="btn gold" id="waBtn" href="https://wa.me/201130810824" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+</div>
+</div>
+<div class="idbar"><span><span id="idPrefix">Your ID: </span><b id="topPid">ID #----</b></span><button class="btn" id="copyPid">Copy ID</button></div>
+<div class="packs" id="packs"></div>
+<div class="redeem">
+<label id="redeemLbl" for="redeemIn">🎟️ Have a redeem code? Enter it here to claim coins:</label>
+<div class="row">
+<input id="redeemIn" maxlength="24" placeholder="e.g. WAR500-A7K2">
+<button class="btn gold" id="redeemBtn">Redeem</button>
+</div>
+</div>
+<div id="pay"><div class="sp"></div><div id="payTxt">جاري تجهيز صفحة الدفع…</div></div>
+</section>
+
+<section class="screen" id="pause">
+<style>#pause{align-items:center;justify-content:center;gap:12px;text-align:center}#pause h2{font-size:34px;margin:0 0 8px}#pause .col{display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px}</style>
+<h2 id="pauseTitle">⏸ Paused</h2>
+<div class="col">
+<button class="btn gold big" id="pResume">Resume</button>
+<button class="btn big" id="pShop">🛒 المتجر</button>
+<button class="btn" id="pMute">🔊 الصوت شغّال</button>
+<button class="btn" id="pLang">🌐 English / العربية</button>
+<button class="btn red" id="pQuit">Quit to Menu</button>
+</div>
+</section>
+
+<section class="screen" id="over">
+<style>#over{align-items:center;justify-content:center;gap:10px;text-align:center}#over h2{font-size:36px;margin:0;color:var(--red)}#over .st{background:var(--panel);border:1px solid #3b4a30;border-radius:16px;padding:12px 22px;line-height:2;font-size:17px;min-width:230px}#over .col{display:flex;flex-direction:column;gap:10px;width:100%;max-width:290px;margin-top:6px}</style>
+<h2 id="overTitle">Game Over 💀</h2>
+<div class="st" id="overStats"></div>
+<div class="col">
+<button class="btn gold big" id="oRevive">Revive ❤️ (200 🪙)</button>
+<button class="btn big" id="oAgain">Play Again ⚔️</button>
+<button class="btn" id="oShop">🛒 المتجر</button>
+<button class="btn" id="oMenu">Main Menu</button>
+</div>
+</section>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* BossRush — coin balance kept in Firestore (server-authoritative).
+   Loaded before game.js: it reads the player's balance from the server,
+   puts it into the local save, then starts the game. */
+(function () {
+  'use strict';
+  var SAVE_KEY = 'bossrush_arena_v1', ALT_KEY = 'sahet_harb_v1';
+  var CFG = {
+    apiKey: "AIzaSyA39yrMH570x3tWEgdMEDCMUJN-TNtED9Y",
+    authDomain: "madin-alzoma.firebaseapp.com",
+    projectId: "madin-alzoma",
+    storageBucket: "madin-alzoma.firebasestorage.app",
+    messagingSenderId: "718457979451",
+    appId: "1:718457979451:web:d286861a961b4b633a521e"
+  };
+  var MAX_NEW = 1000000;   // highest balance accepted when a player record is first created
+  var MAX_GAIN = 1000;     // most a single save may add (matches the rules cap)
+  var PUSH_EVERY = 2000;   // ms between writes to the server
+
+  var col = null, docRef = null, pid = '', key = '';
+  var synced = false, lastPushed = null, pending = null, timer = 0, busy = false, denied = 0, selfWrite = false;
+
+  function rd() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(ALT_KEY);
+      var o = raw ? JSON.parse(raw) : null;
+      return (o && typeof o === 'object') ? o : {};
+    } catch (e) { return {}; }
+  }
+  function wr(o) {
+    selfWrite = true;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(o)); } catch (e) {}
+    selfWrite = false;
+  }
+  function coinsOf(o) { return Math.max(0, Math.floor(Number(o && o.coins) || 0)); }
+
+  /* ---------- identity ---------- */
+  var save = rd();
+  pid = String(save.pid || '').toUpperCase();
+  if (!/^[A-Z0-9]{4,8}$/.test(pid)) {
+    pid = Math.random().toString(36).slice(2, 8).toUpperCase();
+    save.pid = pid;
+    wr(save);
+  }
+  key = String(save.syncKey || '');
+  if (!key) {
+    key = Math.random().toString(36).slice(2, 10);
+    save.syncKey = key;
+    wr(save);
+  }
+
+  /* ---------- server ---------- */
+  function push() {
+    if (!synced || busy) return;
+    if (pending === null || pending === lastPushed) return;
+    busy = true;
+    var v = pending;
+    docRef.set({ coins: v, k: key }).then(function () {
+      busy = false; lastPushed = v;
+      if (pending !== v) { clearTimeout(timer); timer = setTimeout(push, PUSH_EVERY); }
+    }).catch(function (e) {
+      busy = false;
+      var code = (e && e.code) || '';
+      if (code === 'permission-denied') {
+        if (++denied >= 3) { synced = false; return; }   // balance drifted: stop writing, reload fixes it
+        setTimeout(syncFromServer, 1500);
+      } else {
+        setTimeout(push, 5000);
+      }
+    });
+  }
+  function queue(v) {
+    pending = v;
+    if (!synced || timer) return;
+    timer = setTimeout(function () { timer = 0; push(); }, PUSH_EVERY);
+  }
+  function adopt(serverCoins) {
+    var s = rd();
+    if (coinsOf(s) !== serverCoins) { s.coins = serverCoins; wr(s); }
+  }
+  function syncFromServer() {
+    return docRef.get().then(function (snap) {
+      if (!snap.exists) return false;
+      var d = snap.data() || {};
+      if (d.k && key && d.k !== key) return 'collision';
+      var c = Math.max(0, Math.floor(Number(d.coins) || 0));
+      lastPushed = c; pending = c; synced = true; denied = 0;
+      adopt(c);
+      return true;
+    });
+  }
+  function connect() {
+    return new Promise(function (resolve) {
+      if (!window.firebase || !firebase.firestore) return resolve(false);
+      var done = false;
+      var fin = function (v) { if (!done) { done = true; resolve(v); } };
+      setTimeout(function () { fin(false); }, 2500);
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(CFG);
+        col = firebase.firestore().collection('players');
+        docRef = col.doc(pid);
+        docRef.get().then(function (snap) {
+          if (snap.exists) {
+            var d = snap.data() || {};
+            if (d.k && key && d.k !== key) { fin('collision'); return; }
+            lastPushed = Math.max(0, Math.floor(Number(d.coins) || 0));
+            pending = lastPushed; synced = true;
+            adopt(lastPushed);
+            fin(true);
+          } else {
+            var start = Math.min(coinsOf(rd()), MAX_NEW);
+            docRef.set({ coins: start, k: key }).then(function () {
+              lastPushed = start; pending = start; synced = true;
+              adopt(start);
+              fin(true);
+            }).catch(function () { fin(false); });
+          }
+        }).catch(function () { fin(false); });
+      } catch (e) { fin(false); }
+    });
+  }
+
+  /* ---------- watch the game's saves ---------- */
+  var origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) {
+    var r = origSet.call(this, k, v);
+    if (!selfWrite && k === SAVE_KEY && synced) {
+      try {
+        queue(coinsOf(JSON.parse(v)));
+      } catch (e) {}
+    }
+    return r;
+  };
+
+  /* ---------- screen tweaks: top-ups are added by support, not by a code ---------- */
+  function ui() {
+    var css = document.createElement('style');
+    css.textContent = '.redeem{display:none!important}';
+    document.head.appendChild(css);
+    var note = document.getElementById('topNote');
+    if (note) note.textContent = 'Send your ID and the pack you want on WhatsApp / Wallet 201130810824. Coins are added to your account and appear when you reopen the game.';
+  }
+
+  /* ---------- start the game ---------- */
+  function start() {
+    ui();
+    var s = document.createElement('script');
+    s.src = 'game.js';
+    document.body.appendChild(s);
+  }
+  var go = function (state, tries) {
+    if (state === 'collision' && (tries || 0) < 3) {   // this ID already belongs to another player
+      var s = rd();
+      s.pid = Math.random().toString(36).slice(2, 8).toUpperCase();
+      s.syncKey = Math.random().toString(36).slice(2, 10);
+      wr(s);
+      pid = s.pid; key = s.syncKey; synced = false;
+      connect().then(function (st) { go(st, (tries || 0) + 1); }, function () { start(); });
+      return;
+    }
+    start();
+  };
+  connect().then(function (st) { go(st, 0); }, function () { start(); });
+})();
+
+</script>
+</body>
+</html>

@@ -212,6 +212,177 @@ button{font:inherit;color:inherit}
 </section>
 </div>
 
-<script src="game.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* BossRush — coin balance kept in Firestore (server-authoritative).
+   Loaded before game.js: it reads the player's balance from the server,
+   puts it into the local save, then starts the game. */
+(function () {
+  'use strict';
+  var SAVE_KEY = 'bossrush_arena_v1', ALT_KEY = 'sahet_harb_v1';
+  var CFG = {
+    apiKey: "AIzaSyA39yrMH570x3tWEgdMEDCMUJN-TNtED9Y",
+    authDomain: "madin-alzoma.firebaseapp.com",
+    projectId: "madin-alzoma",
+    storageBucket: "madin-alzoma.firebasestorage.app",
+    messagingSenderId: "718457979451",
+    appId: "1:718457979451:web:d286861a961b4b633a521e"
+  };
+  var MAX_NEW = 1000000;   // highest balance accepted when a player record is first created
+  var MAX_GAIN = 1000;     // most a single save may add (matches the rules cap)
+  var PUSH_EVERY = 2000;   // ms between writes to the server
+
+  var col = null, docRef = null, pid = '', key = '';
+  var synced = false, lastPushed = null, pending = null, timer = 0, busy = false, denied = 0, selfWrite = false;
+
+  function rd() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(ALT_KEY);
+      var o = raw ? JSON.parse(raw) : null;
+      return (o && typeof o === 'object') ? o : {};
+    } catch (e) { return {}; }
+  }
+  function wr(o) {
+    selfWrite = true;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(o)); } catch (e) {}
+    selfWrite = false;
+  }
+  function coinsOf(o) { return Math.max(0, Math.floor(Number(o && o.coins) || 0)); }
+
+  /* ---------- identity ---------- */
+  var save = rd();
+  pid = String(save.pid || '').toUpperCase();
+  if (!/^[A-Z0-9]{4,8}$/.test(pid)) {
+    pid = Math.random().toString(36).slice(2, 8).toUpperCase();
+    save.pid = pid;
+    wr(save);
+  }
+  key = String(save.syncKey || '');
+  if (!key) {
+    key = Math.random().toString(36).slice(2, 10);
+    save.syncKey = key;
+    wr(save);
+  }
+
+  /* ---------- server ---------- */
+  function push() {
+    if (!synced || busy) return;
+    if (pending === null || pending === lastPushed) return;
+    busy = true;
+    var v = pending;
+    docRef.set({ coins: v, k: key }).then(function () {
+      busy = false; lastPushed = v;
+      if (pending !== v) { clearTimeout(timer); timer = setTimeout(push, PUSH_EVERY); }
+    }).catch(function (e) {
+      busy = false;
+      var code = (e && e.code) || '';
+      if (code === 'permission-denied') {
+        if (++denied >= 3) { synced = false; return; }   // balance drifted: stop writing, reload fixes it
+        setTimeout(syncFromServer, 1500);
+      } else {
+        setTimeout(push, 5000);
+      }
+    });
+  }
+  function queue(v) {
+    pending = v;
+    if (!synced || timer) return;
+    timer = setTimeout(function () { timer = 0; push(); }, PUSH_EVERY);
+  }
+  function adopt(serverCoins) {
+    var s = rd();
+    if (coinsOf(s) !== serverCoins) { s.coins = serverCoins; wr(s); }
+  }
+  function syncFromServer() {
+    return docRef.get().then(function (snap) {
+      if (!snap.exists) return false;
+      var d = snap.data() || {};
+      if (d.k && key && d.k !== key) return 'collision';
+      var c = Math.max(0, Math.floor(Number(d.coins) || 0));
+      lastPushed = c; pending = c; synced = true; denied = 0;
+      adopt(c);
+      return true;
+    });
+  }
+  function connect() {
+    return new Promise(function (resolve) {
+      if (!window.firebase || !firebase.firestore) return resolve(false);
+      var done = false;
+      var fin = function (v) { if (!done) { done = true; resolve(v); } };
+      setTimeout(function () { fin(false); }, 2500);
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(CFG);
+        col = firebase.firestore().collection('players');
+        docRef = col.doc(pid);
+        docRef.get().then(function (snap) {
+          if (snap.exists) {
+            var d = snap.data() || {};
+            if (d.k && key && d.k !== key) { fin('collision'); return; }
+            lastPushed = Math.max(0, Math.floor(Number(d.coins) || 0));
+            pending = lastPushed; synced = true;
+            adopt(lastPushed);
+            fin(true);
+          } else {
+            var start = Math.min(coinsOf(rd()), MAX_NEW);
+            docRef.create({ coins: start, k: key }).then(function () {
+              lastPushed = start; pending = start; synced = true;
+              adopt(start);
+              fin(true);
+            }).catch(function (e) {
+              if (e && e.code === 'already-exists') {
+                syncFromServer().then(fin, function () { fin(false); });
+              } else fin(false);
+            });
+          }
+        }).catch(function () { fin(false); });
+      } catch (e) { fin(false); }
+    });
+  }
+
+  /* ---------- watch the game's saves ---------- */
+  var origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) {
+    var r = origSet.call(this, k, v);
+    if (!selfWrite && k === SAVE_KEY && synced) {
+      try {
+        queue(coinsOf(JSON.parse(v)));
+      } catch (e) {}
+    }
+    return r;
+  };
+
+  /* ---------- screen tweaks: top-ups are added by support, not by a code ---------- */
+  function ui() {
+    var css = document.createElement('style');
+    css.textContent = '.redeem{display:none!important}';
+    document.head.appendChild(css);
+    var note = document.getElementById('topNote');
+    if (note) note.textContent = 'Send your ID and the pack you want on WhatsApp / Wallet 201130810824. Coins are added to your account and appear when you reopen the game.';
+  }
+
+  /* ---------- start the game ---------- */
+  function start() {
+    ui();
+    var s = document.createElement('script');
+    s.src = 'game.js';
+    document.body.appendChild(s);
+  }
+  var go = function (state, tries) {
+    if (state === 'collision' && (tries || 0) < 3) {   // this ID already belongs to another player
+      var s = rd();
+      s.pid = Math.random().toString(36).slice(2, 8).toUpperCase();
+      s.syncKey = Math.random().toString(36).slice(2, 10);
+      wr(s);
+      pid = s.pid; key = s.syncKey; synced = false;
+      connect().then(function (st) { go(st, (tries || 0) + 1); }, function () { start(); });
+      return;
+    }
+    start();
+  };
+  connect().then(function (st) { go(st, 0); }, function () { start(); });
+})();
+
+</script>
 </body>
 </html>

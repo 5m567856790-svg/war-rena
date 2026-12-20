@@ -1,12 +1,17 @@
 {
+  "id": "./",
   "name": "BossRush",
   "short_name": "BossRush",
   "description": "Top-down arcade shooter game with waves, golden boss rounds, weapons, and shop.",
+  "lang": "ar",
+  "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#10140f",
   "theme_color": "#10140f",
+  "categories": ["games"],
   "icons": [
     {
       "src": "1000053105.png",
@@ -16,17 +21,25 @@
     },
     {
       "src": "1000052613.png",
-      "sizes": "512x512",
+      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "الشاشة الرئيسية"
+    },
+    {
+      "src": "screenshot-2.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "المعركة"
+    }
   ]
 }
-
-
-
-      
-  
-
-
-

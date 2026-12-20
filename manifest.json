@@ -11,7 +11,9 @@
   "orientation": "portrait",
   "background_color": "#10140f",
   "theme_color": "#10140f",
-  "categories": ["games"],
+  "categories": [
+    "games"
+  ],
   "icons": [
     {
       "src": "1000053105.png",
@@ -28,14 +30,14 @@
   ],
   "screenshots": [
     {
-      "src": "screenshot-1.png",
+      "src": "screenshot-1-087d3051%20%281%29.png",
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "الشاشة الرئيسية"
     },
     {
-      "src": "screenshot-2.png",
+      "src": "screenshot-2-9f3c39f1.png",
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",

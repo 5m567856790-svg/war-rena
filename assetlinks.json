@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.app_5m567856790_svg.twa",
+      "sha256_cert_fingerprints": [
+        "02:FC:1C:96:9D:6D:78:75:C8:20:8B:12:4F:F9:59:20:1C:53:A1:8B:55:3E:C1:5F:C2:2A:D1:3B:FD:04:37:37"
+      ]
+    }
+  }
+]

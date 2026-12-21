@@ -325,11 +325,15 @@ button{font:inherit;color:inherit}
             fin(true);
           } else {
             var start = Math.min(coinsOf(rd()), MAX_NEW);
-            docRef.set({ coins: start, k: key }).then(function () {
+            docRef.create({ coins: start, k: key }).then(function () {
               lastPushed = start; pending = start; synced = true;
               adopt(start);
               fin(true);
-            }).catch(function () { fin(false); });
+            }).catch(function (e) {
+              if (e && e.code === 'already-exists') {
+                syncFromServer().then(fin, function () { fin(false); });
+              } else fin(false);
+            });
           }
         }).catch(function () { fin(false); });
       } catch (e) { fin(false); }
